@@ -1,24 +1,20 @@
 package com.example.weanime.ui.screens
 
 import android.content.Intent
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.example.weanime.data.model.Elem
-import com.example.weanime.data.model.MockData
 import com.example.weanime.ui.components.ElemCard
 import com.example.weanime.ui.components.WeAnimeWideHeader
-import androidx.compose.ui.platform.LocalContext
-import com.example.weanime.ui.screens.AboutActivity
-
 
 @Composable
 fun ElemListScreen(
@@ -27,24 +23,32 @@ fun ElemListScreen(
     onToggleFavorite: (Elem) -> Unit,
     onInfoClick: () -> Unit,
     modifier: Modifier = Modifier
-)
-
-
- {
+) {
 
     Box(
-        modifier = modifier.fillMaxSize()
+        modifier = modifier
+            .fillMaxSize()
+            .background(
+                Brush.verticalGradient(
+                    colors = listOf(
+                        Color(0xFFFFF1F5), // rosa MUY claro
+                        Color.White
+                    )
+                )
+            )
+            .systemBarsPadding()
     ) {
 
         // Lista principal
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(
-                top = 95.dp,
-                start = 16.dp,
-                end = 16.dp,
-                bottom = 16.dp
-            )
+                top = 88.dp,   // más aire arriba
+                start = 20.dp,
+                end = 20.dp,
+                bottom = 96.dp
+            ),
+            verticalArrangement = Arrangement.spacedBy(12.dp) // separación entre cards
         ) {
             items(elemList) { elem ->
                 ElemCard(
@@ -53,14 +57,12 @@ fun ElemListScreen(
                     imageRes = elem.imageRes,
                     isFavorite = elem.isFavorite,
                     onCardClick = { onElemClick(elem) },
-                    onFavoriteClick = {
-                        onToggleFavorite(elem)
-                    }
+                    onFavoriteClick = { onToggleFavorite(elem) }
                 )
             }
         }
 
-        // Header flotante ancho
+        // Header flotante
         val context = LocalContext.current
 
         WeAnimeWideHeader(
@@ -72,9 +74,8 @@ fun ElemListScreen(
             },
             modifier = Modifier
                 .align(Alignment.TopCenter)
-                .padding(horizontal = 16.dp)
-                .padding(top = 24.dp)
+                .padding(horizontal = 20.dp)
+                .padding(top = 12.dp)
         )
-
     }
 }

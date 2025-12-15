@@ -11,6 +11,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.text.style.TextAlign
+import com.example.weanime.ui.theme.TextSecondary
+
 
 @Composable
 fun ProfileScreen(
@@ -19,64 +26,113 @@ fun ProfileScreen(
 ) {
     Box(
         modifier = Modifier
-            .fillMaxSize(),
+            .fillMaxSize()
+            .background(
+                Brush.verticalGradient(
+                    colors = listOf(
+                        Color(0xFFFFF1F5),
+                        Color.White
+                    )
+                )
+            ),
         contentAlignment = Alignment.Center
     ) {
 
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally
+        Card(
+            shape = RoundedCornerShape(24.dp),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surface
+            ),
+            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+            modifier = Modifier
+                .fillMaxWidth(0.9f)
+                .padding(16.dp)
         ) {
 
-            // Avatar
-            Box(
-                modifier = Modifier
-                    .size(120.dp)
-                    .background(
-                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f),
-                        shape = CircleShape
-                    ),
-                contentAlignment = Alignment.Center
+            Column(
+                modifier = Modifier.padding(24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Icon(
-                    imageVector = Icons.Default.Person,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(56.dp)
-                )
-            }
 
-            Spacer(modifier = Modifier.height(24.dp))
+                /* ───────── AVATAR ───────── */
 
-            // Estado
-            Text(
-                text = if (isLoggedIn) "Usuario registrado" else "Invitado",
-                style = MaterialTheme.typography.headlineLarge
-            )
+                Box(
+                    modifier = Modifier
+                        .size(110.dp)
+                        .background(
+                            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f),
+                            shape = CircleShape
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Person,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(52.dp)
+                    )
+                }
 
-            Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(16.dp))
 
-            Text(
-                text = if (isLoggedIn)
-                    "Has iniciado sesión correctamente"
-                else
-                    "Inicia sesión para acceder a todas las funciones",
-                style = MaterialTheme.typography.bodyLarge
-            )
+                /* ───────── DATOS ───────── */
 
-            Spacer(modifier = Modifier.height(32.dp))
+                if (isLoggedIn) {
 
-            // Botón
-            Button(
-                onClick = onLoginToggle,
-                modifier = Modifier
-                    .fillMaxWidth(0.75f)
-                    .height(52.dp),
-                shape = MaterialTheme.shapes.large
-            ) {
-                Text(
-                    text = if (isLoggedIn) "Cerrar sesión" else "Iniciar sesión"
-                )
+                    Text(
+                        text = "Usuario WeAnime",
+                        style = MaterialTheme.typography.titleLarge
+                    )
+
+                    Spacer(modifier = Modifier.height(4.dp))
+
+                    Text(
+                        text = "@weanime_user",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = TextSecondary
+                    )
+
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    Text(
+                        text = "Fan del anime 💗\nExplorando nuevas historias cada día.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        textAlign = TextAlign.Center
+                    )
+
+                } else {
+
+                    Text(
+                        text = "Invitado",
+                        style = MaterialTheme.typography.titleLarge
+                    )
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    Text(
+                        text = "Inicia sesión para crear tu perfil",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = TextSecondary
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(32.dp))
+
+                /* ───────── BOTÓN ───────── */
+
+                Button(
+                    onClick = onLoginToggle,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(52.dp),
+                    shape = RoundedCornerShape(16.dp)
+                ) {
+                    Text(
+                        text = if (isLoggedIn) "Cerrar sesión" else "Iniciar sesión"
+                    )
+                }
             }
         }
     }
 }
+

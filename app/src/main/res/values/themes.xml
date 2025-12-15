@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <!-- Tema base de la app (Compose maneja los colores, no XML) -->
+    <!-- Tema base de la app -->
     <style name="Theme.WeAnime" parent="@android:style/Theme.Light.NoTitleBar">
-        <!-- No hace falta nada más -->
+        <!-- Evita el flash gris -->
+        <item name="android:windowBackground">@color/weanime_background</item>
     </style>
 
     <!-- Tema para la SplashScreen nativa -->

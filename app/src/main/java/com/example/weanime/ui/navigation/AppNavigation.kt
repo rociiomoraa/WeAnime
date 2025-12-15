@@ -173,14 +173,14 @@ fun AppNavigation(
             composable(NavRoutes.ABOUT) {
                 AboutScreen(
                     onEmailClick = {
-                        val intent = Intent(Intent.ACTION_SENDTO).apply {
-                            data = Uri.parse("mailto:")
-                            putExtra(Intent.EXTRA_EMAIL, arrayOf("weanime@support.com"))
-                            putExtra(
-                                Intent.EXTRA_SUBJECT,
-                                "Información sobre la aplicación WeAnime"
-                            )
-                        }
+                        val intent = Intent(
+                            Intent.ACTION_SENDTO,
+                            Uri.parse("mailto:weanime@support.com")
+                        )
+                        intent.putExtra(
+                            Intent.EXTRA_SUBJECT,
+                            "Información sobre la aplicación WeAnime"
+                        )
                         navController.context.startActivity(intent)
                     }
                 )

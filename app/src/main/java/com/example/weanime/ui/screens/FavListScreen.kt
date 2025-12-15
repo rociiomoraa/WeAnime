@@ -12,6 +12,10 @@ import androidx.compose.ui.unit.dp
 import com.example.weanime.data.model.Elem
 import com.example.weanime.ui.components.ElemCard
 import com.example.weanime.ui.components.WeAnimeWideHeader
+import androidx.compose.foundation.background
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import com.example.weanime.ui.theme.TextSecondary
 
 @Composable
 fun FavListScreen(
@@ -23,27 +27,49 @@ fun FavListScreen(
     Box(
         modifier = modifier
             .fillMaxSize()
+            .background(
+                Brush.verticalGradient(
+                    colors = listOf(
+                        Color(0xFFFFF1F5),
+                        Color.White
+                    )
+                )
+            )
+            .systemBarsPadding()
     ) {
 
         if (favoriteList.isEmpty()) {
-            Box(
-                modifier = Modifier.fillMaxSize(),
-                contentAlignment = Alignment.Center
+            // Estado vacío más integrado
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(top = 120.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
-                    text = "No hay elementos en favoritos",
-                    style = MaterialTheme.typography.bodyLarge
+                    text = "No hay favoritos todavía",
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Text(
+                    text = "Marca animes con el corazón 💗",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = TextSecondary
                 )
             }
         } else {
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(
-                    top = 95.dp,
-                    start = 16.dp,
-                    end = 16.dp,
-                    bottom = 16.dp
-                )
+                    top = 88.dp,
+                    start = 20.dp,
+                    end = 20.dp,
+                    bottom = 24.dp
+                ),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 items(favoriteList) { elem ->
                     ElemCard(
@@ -58,17 +84,15 @@ fun FavListScreen(
             }
         }
 
-        // Header coherente con el resto de la app
+        // Header superior (misma posición que en la lista principal)
         WeAnimeWideHeader(
             title = "Favoritos",
             onInfoClick = {},
             modifier = Modifier
                 .align(Alignment.TopCenter)
-                .padding(
-                    start = 16.dp,
-                    end = 16.dp,
-                    top = 24.dp
-                )
+                .padding(horizontal = 20.dp)
+                .padding(top = 12.dp)
         )
     }
 }
+

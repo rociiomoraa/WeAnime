@@ -25,11 +25,10 @@ fun WeAnimeWideHeader(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .height(60.dp)
-            .shadow(6.dp, RoundedCornerShape(36.dp))
+            .height(56.dp)
             .background(
-                color = Color(0xFFFFE4EA),
-                shape = RoundedCornerShape(36.dp)
+                color = MaterialTheme.colorScheme.surface,
+                shape = RoundedCornerShape(32.dp)
             )
             .padding(horizontal = 20.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -37,8 +36,8 @@ fun WeAnimeWideHeader(
 
         Text(
             text = title,
-            style = MaterialTheme.typography.headlineMedium,
-            color = Color(0xFFFF6F91), // 💗 rosa del logo
+            style = MaterialTheme.typography.headlineSmall,
+            color = MaterialTheme.colorScheme.primary,
             modifier = Modifier.weight(1f)
         )
 

@@ -24,76 +24,77 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import com.example.weanime.R
 import com.example.weanime.ui.theme.FavoritePink
+import com.example.weanime.ui.theme.TextSecondary
 
 @Composable
 fun ElemCard(
-    modifier: Modifier = Modifier,
     title: String,
     description: String,
     imageRes: Int,
     isFavorite: Boolean,
     onCardClick: () -> Unit,
-    onFavoriteClick: () -> Unit
+    onFavoriteClick: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
-
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .padding(vertical = 8.dp)
             .clickable { onCardClick() },
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer
+            containerColor = MaterialTheme.colorScheme.surface
         ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 6.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
     ) {
-        Column {
+        Row(
+            modifier = Modifier.padding(14.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
 
-            // Imagen destacada
+            // Imagen pequeña y redondeada (como en la referencia)
             Image(
                 painter = painterResource(id = imageRes),
                 contentDescription = title,
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .height(160.dp)
+                    .size(64.dp)
                     .clip(RoundedCornerShape(16.dp)),
                 contentScale = ContentScale.Crop
             )
 
+            Spacer(modifier = Modifier.width(14.dp))
+
+            // Texto
             Column(
-                modifier = Modifier.padding(16.dp)
+                modifier = Modifier.weight(1f)
             ) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
 
-                Row(
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = title,
-                        style = MaterialTheme.typography.titleLarge,
-                        modifier = Modifier.weight(1f)
-                    )
-
-                    IconButton(onClick = onFavoriteClick) {
-                        Icon(
-                            imageVector = if (isFavorite)
-                                Icons.Filled.Favorite
-                            else
-                                Icons.Outlined.FavoriteBorder,
-                            contentDescription = "Favorito",
-                            tint = if (isFavorite)
-                                FavoritePink
-                            else
-                                MaterialTheme.colorScheme.onSurface
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(6.dp))
+                Spacer(modifier = Modifier.height(4.dp))
 
                 Text(
                     text = description,
                     style = MaterialTheme.typography.bodyMedium,
+                    color = TextSecondary,
                     maxLines = 2
+                )
+            }
+
+            // Favorito
+            IconButton(onClick = onFavoriteClick) {
+                Icon(
+                    imageVector = if (isFavorite)
+                        Icons.Filled.Favorite
+                    else
+                        Icons.Outlined.FavoriteBorder,
+                    contentDescription = null,
+                    tint = if (isFavorite)
+                        FavoritePink
+                    else
+                        TextSecondary
                 )
             }
         }
