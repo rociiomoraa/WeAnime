@@ -52,6 +52,15 @@ dependencies {
     // SplashScreen API 2025 compatible
     implementation("androidx.core:core-splashscreen:1.1.0-alpha02")
 
+    implementation("androidx.navigation:navigation-compose:2.7.7")
+
+    implementation("androidx.compose.material3:material3-window-size-class")
+
+    implementation(libs.androidx.ui)
+    implementation(libs.androidx.ui.graphics)
+    implementation(libs.androidx.compose.foundation)
+    implementation(libs.androidx.compose.foundation.layout)
+
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)

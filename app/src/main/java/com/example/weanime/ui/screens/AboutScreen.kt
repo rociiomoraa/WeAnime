@@ -1,4 +1,4 @@
-package com.example.weanime
+package com.example.weanime.ui.screens
 
 import android.content.Intent
 import android.net.Uri
@@ -24,6 +24,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import com.example.weanime.R
 import com.example.weanime.ui.theme.WeAnimeTheme
 
 class AboutActivity : ComponentActivity() {

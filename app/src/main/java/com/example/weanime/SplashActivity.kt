@@ -7,6 +7,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.core.animation.doOnEnd
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import com.example.weanime.ui.screens.AboutActivity
 
 class SplashActivity : ComponentActivity() {
 
@@ -34,7 +35,7 @@ class SplashActivity : ComponentActivity() {
             // Cuando termine, hacemos la transición
             popAnimator.doOnEnd {
                 splash.remove()
-                startActivity(Intent(this, AboutActivity::class.java))
+                startActivity(Intent(this, MainActivity::class.java))
                 finish()
             }
 
