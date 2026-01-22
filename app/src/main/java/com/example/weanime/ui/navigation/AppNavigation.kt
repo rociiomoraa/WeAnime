@@ -14,6 +14,9 @@ import androidx.navigation.compose.*
 import com.example.weanime.data.model.Elem
 import com.example.weanime.data.model.MockData
 import com.example.weanime.ui.screens.*
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
+
 
 @Composable
 fun AppNavigation(
@@ -96,9 +99,9 @@ fun AppNavigation(
                     ElemListScreen(
                         elemList = elemList,
                         onElemClick = { elem ->
-                            selectedElem = elem
-                            navController.navigate(NavRoutes.DETAIL_ITEM)
-                        },
+                            navController.navigate("detail_item/${elem.title}")
+                        }
+                        ,
                         onToggleFavorite = { elem ->
                             elemList = elemList.map {
                                 if (it.id == elem.id)
@@ -115,15 +118,25 @@ fun AppNavigation(
 
             /* ───────────────────── DETALLE ITEM ───────────────────── */
 
-            composable(NavRoutes.DETAIL_ITEM) {
-                selectedElem?.let { elem ->
+            composable(
+                route = NavRoutes.DETAIL_ITEM,
+                arguments = listOf(navArgument("name") { type = NavType.StringType })
+            ) { backStackEntry ->
+
+                val name = backStackEntry.arguments?.getString("name")
+
+                val elem = MockData.elemList.find {
+                    it.title == name
+                }
+
+                elem?.let {
                     DetailItemScreen(
-                        elem = elem,
+                        elem = it,
                         onFavoriteChange = { isFav ->
-                            elemList = elemList.map {
-                                if (it.id == elem.id)
-                                    it.copy(isFavorite = isFav)
-                                else it
+                            elemList = elemList.map { e ->
+                                if (e.id == it.id)
+                                    e.copy(isFavorite = isFav)
+                                else e
                             }
                         }
                     )
@@ -136,9 +149,9 @@ fun AppNavigation(
                 FavListScreen(
                     favoriteList = elemList.filter { it.isFavorite },
                     onElemClick = { elem ->
-                        selectedElem = elem
-                        navController.navigate(NavRoutes.DETAIL_FAV)
-                    },
+                        navController.navigate("detail_fav/${elem.title}")
+                    }
+                    ,
                     onRemoveFavorite = { elem ->
                         elemList = elemList.map {
                             if (it.id == elem.id)
@@ -151,9 +164,19 @@ fun AppNavigation(
 
             /* ───────────────────── DETALLE FAVORITO ───────────────────── */
 
-            composable(NavRoutes.DETAIL_FAV) {
-                selectedElem?.let { elem ->
-                    DetailFavScreen(elem = elem)
+            composable(
+                route = NavRoutes.DETAIL_FAV,
+                arguments = listOf(navArgument("name") { type = NavType.StringType })
+            ) { backStackEntry ->
+
+                val name = backStackEntry.arguments?.getString("name")
+
+                val elem = MockData.elemList.find {
+                    it.title == name
+                }
+
+                elem?.let {
+                    DetailFavScreen(elem = it)
                 }
             }
 

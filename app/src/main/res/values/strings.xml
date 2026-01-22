@@ -1,4 +1,20 @@
 <resources>
     <string name="app_name">WeAnime</string>
-</resources>
 
+    <!-- Header -->
+    <string name="title_favorites">Favoritos</string>
+    <string name="title_profile">Perfil</string>
+
+    <!-- Search -->
+    <string name="search_anime">Buscar anime</string>
+
+    <!-- Empty states -->
+    <string name="no_favorites">No hay favoritos todavía</string>
+    <string name="mark_favorites">Marca animes con el corazón 💗</string>
+
+    <!-- Dialog -->
+    <string name="remove_favorite_title">Quitar de favoritos</string>
+    <string name="remove_favorite_text">¿Quieres quitar "%1$s" de tus favoritos?</string>
+    <string name="remove">Quitar</string>
+    <string name="cancel">Cancelar</string>
+</resources>

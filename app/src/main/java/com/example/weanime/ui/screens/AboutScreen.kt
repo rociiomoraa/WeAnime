@@ -116,7 +116,7 @@ fun AboutScreen(onEmailClick: () -> Unit) {
             Spacer(modifier = Modifier.height(6.dp))
 
             Text(
-                text = "Versión 1.0",
+                text = "Versión 1.3",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onBackground
             )

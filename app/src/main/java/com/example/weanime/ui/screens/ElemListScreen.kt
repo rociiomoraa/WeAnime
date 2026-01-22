@@ -5,7 +5,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.runtime.Composable
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -15,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import com.example.weanime.data.model.Elem
 import com.example.weanime.ui.components.ElemCard
 import com.example.weanime.ui.components.WeAnimeWideHeader
+import com.example.weanime.ui.theme.TextSecondary
 
 @Composable
 fun ElemListScreen(
@@ -25,13 +29,24 @@ fun ElemListScreen(
     modifier: Modifier = Modifier
 ) {
 
+    /* ───────── ESTADO BÚSQUEDA ───────── */
+
+    var searchText by remember { mutableStateOf("") }
+
+    val filteredList = elemList.filter { elem ->
+        elem.title.contains(searchText, ignoreCase = true) ||
+                elem.description.contains(searchText, ignoreCase = true)
+    }
+
+    /* ───────── CONTENEDOR PRINCIPAL ───────── */
+
     Box(
         modifier = modifier
             .fillMaxSize()
             .background(
                 Brush.verticalGradient(
                     colors = listOf(
-                        Color(0xFFFFF1F5), // rosa MUY claro
+                        Color(0xFFFFF1F5),
                         Color.White
                     )
                 )
@@ -39,18 +54,19 @@ fun ElemListScreen(
             .systemBarsPadding()
     ) {
 
-        // Lista principal
+        /* ───────── LISTA ───────── */
+
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(
-                top = 88.dp,   // más aire arriba
+                top = 140.dp,
                 start = 20.dp,
                 end = 20.dp,
                 bottom = 96.dp
             ),
-            verticalArrangement = Arrangement.spacedBy(12.dp) // separación entre cards
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            items(elemList) { elem ->
+            items(filteredList) { elem ->
                 ElemCard(
                     title = elem.title,
                     description = elem.description,
@@ -62,20 +78,58 @@ fun ElemListScreen(
             }
         }
 
-        // Header flotante
+        /* ───────── HEADER + SEARCH ───────── */
+
         val context = LocalContext.current
 
-        WeAnimeWideHeader(
-            title = "WeAnime",
-            onInfoClick = {
-                context.startActivity(
-                    Intent(context, AboutActivity::class.java)
-                )
-            },
+        Column(
             modifier = Modifier
                 .align(Alignment.TopCenter)
                 .padding(horizontal = 20.dp)
                 .padding(top = 12.dp)
-        )
+        ) {
+
+            // CABECERA (igual que antes)
+            WeAnimeWideHeader(
+                title = "WeAnime",
+                onInfoClick = {
+                    context.startActivity(
+                        Intent(context, AboutActivity::class.java)
+                    )
+                }
+            )
+
+            Spacer(modifier = Modifier.height(10.dp))
+
+            // 🔍 BARRA DE BÚSQUEDA BONITA
+            OutlinedTextField(
+                value = searchText,
+                onValueChange = { searchText = it },
+                placeholder = {
+                    Text(
+                        text = "Buscar anime",
+                        color = TextSecondary
+                    )
+                },
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.Default.Search,
+                        contentDescription = null,
+                        tint = TextSecondary
+                    )
+                },
+                singleLine = true,
+                shape = MaterialTheme.shapes.large,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(52.dp),
+                colors = TextFieldDefaults.colors(
+                    focusedContainerColor = MaterialTheme.colorScheme.surface,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                    focusedIndicatorColor = MaterialTheme.colorScheme.primary,
+                    unfocusedIndicatorColor = MaterialTheme.colorScheme.surfaceVariant
+                )
+            )
+        }
     }
 }

@@ -1,21 +1,26 @@
 package com.example.weanime.ui.screens
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.example.weanime.data.model.Elem
 import com.example.weanime.ui.components.ElemCard
 import com.example.weanime.ui.components.WeAnimeWideHeader
-import androidx.compose.foundation.background
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import com.example.weanime.ui.theme.TextSecondary
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.ui.platform.LocalContext
+import android.content.Intent
+
 
 @Composable
 fun FavListScreen(
@@ -24,6 +29,13 @@ fun FavListScreen(
     onRemoveFavorite: (Elem) -> Unit,
     modifier: Modifier = Modifier
 ) {
+
+    /* ───────── ESTADO DIÁLOGO ───────── */
+
+    var showRemoveDialog by remember { mutableStateOf(false) }
+    var elemToRemove by remember { mutableStateOf<Elem?>(null) }
+    val context = LocalContext.current
+
     Box(
         modifier = modifier
             .fillMaxSize()
@@ -38,8 +50,11 @@ fun FavListScreen(
             .systemBarsPadding()
     ) {
 
+        /* ───────── CONTENIDO ───────── */
+
         if (favoriteList.isEmpty()) {
-            // Estado vacío más integrado
+
+            // Estado vacío
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -60,7 +75,9 @@ fun FavListScreen(
                     color = TextSecondary
                 )
             }
+
         } else {
+
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(
@@ -78,21 +95,84 @@ fun FavListScreen(
                         imageRes = elem.imageRes,
                         isFavorite = true,
                         onCardClick = { onElemClick(elem) },
-                        onFavoriteClick = { onRemoveFavorite(elem) }
+                        onFavoriteClick = {
+                            elemToRemove = elem
+                            showRemoveDialog = true
+                        }
                     )
                 }
             }
         }
 
-        // Header superior (misma posición que en la lista principal)
+        /* ───────── HEADER ───────── */
+
         WeAnimeWideHeader(
             title = "Favoritos",
-            onInfoClick = {},
+            onInfoClick = {
+                context.startActivity(
+                    Intent(context, AboutActivity::class.java)
+                )
+            },
             modifier = Modifier
                 .align(Alignment.TopCenter)
                 .padding(horizontal = 20.dp)
                 .padding(top = 12.dp)
         )
+
+        /* ───────── ALERT DIALOG ───────── */
+
+        if (showRemoveDialog && elemToRemove != null) {
+            AlertDialog(
+                onDismissRequest = {
+                    showRemoveDialog = false
+                    elemToRemove = null
+                },
+                shape = RoundedCornerShape(24.dp),
+                containerColor = MaterialTheme.colorScheme.surface,
+                title = {
+                    Text(
+                        text = "Quitar de favoritos",
+                        style = MaterialTheme.typography.titleLarge,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                },
+                text = {
+                    Text(
+                        text = "¿Quieres quitar \"${elemToRemove!!.title}\" de tus favoritos?",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                },
+                confirmButton = {
+                    Button(
+                        onClick = {
+                            onRemoveFavorite(elemToRemove!!)
+                            showRemoveDialog = false
+                            elemToRemove = null
+                        },
+                        shape = RoundedCornerShape(14.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.primary
+                        )
+                    ) {
+                        Text("Quitar")
+                    }
+                },
+                dismissButton = {
+                    TextButton(
+                        onClick = {
+                            showRemoveDialog = false
+                            elemToRemove = null
+                        }
+                    ) {
+                        Text(
+                            text = "Cancelar",
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                }
+            )
+        }
+
     }
 }
-
