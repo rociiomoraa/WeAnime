@@ -1,26 +1,25 @@
 package com.example.weanime.ui.screens
 
+import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.example.weanime.R
 import com.example.weanime.data.model.Elem
 import com.example.weanime.ui.components.ElemCard
 import com.example.weanime.ui.components.WeAnimeWideHeader
 import com.example.weanime.ui.theme.TextSecondary
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.ui.platform.LocalContext
-import android.content.Intent
-
 
 @Composable
 fun FavListScreen(
@@ -54,7 +53,6 @@ fun FavListScreen(
 
         if (favoriteList.isEmpty()) {
 
-            // Estado vacío
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -62,7 +60,7 @@ fun FavListScreen(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
-                    text = "No hay favoritos todavía",
+                    text = stringResource(R.string.no_favorites),
                     style = MaterialTheme.typography.titleLarge,
                     color = MaterialTheme.colorScheme.onSurface
                 )
@@ -70,7 +68,7 @@ fun FavListScreen(
                 Spacer(modifier = Modifier.height(8.dp))
 
                 Text(
-                    text = "Marca animes con el corazón 💗",
+                    text = stringResource(R.string.mark_favorites),
                     style = MaterialTheme.typography.bodyMedium,
                     color = TextSecondary
                 )
@@ -107,7 +105,7 @@ fun FavListScreen(
         /* ───────── HEADER ───────── */
 
         WeAnimeWideHeader(
-            title = "Favoritos",
+            title = stringResource(R.string.title_favorites),
             onInfoClick = {
                 context.startActivity(
                     Intent(context, AboutActivity::class.java)
@@ -131,14 +129,17 @@ fun FavListScreen(
                 containerColor = MaterialTheme.colorScheme.surface,
                 title = {
                     Text(
-                        text = "Quitar de favoritos",
+                        text = stringResource(R.string.remove_favorite_title),
                         style = MaterialTheme.typography.titleLarge,
                         color = MaterialTheme.colorScheme.primary
                     )
                 },
                 text = {
                     Text(
-                        text = "¿Quieres quitar \"${elemToRemove!!.title}\" de tus favoritos?",
+                        text = stringResource(
+                            R.string.remove_favorite_text,
+                            elemToRemove!!.title
+                        ),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurface
                     )
@@ -155,7 +156,7 @@ fun FavListScreen(
                             containerColor = MaterialTheme.colorScheme.primary
                         )
                     ) {
-                        Text("Quitar")
+                        Text(stringResource(R.string.remove))
                     }
                 },
                 dismissButton = {
@@ -166,13 +167,12 @@ fun FavListScreen(
                         }
                     ) {
                         Text(
-                            text = "Cancelar",
+                            text = stringResource(R.string.cancel),
                             color = MaterialTheme.colorScheme.primary
                         )
                     }
                 }
             )
         }
-
     }
 }

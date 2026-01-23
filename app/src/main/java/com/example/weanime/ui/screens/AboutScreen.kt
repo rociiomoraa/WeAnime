@@ -23,6 +23,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.weanime.R
 import com.example.weanime.ui.theme.WeAnimeTheme
@@ -42,9 +43,18 @@ class AboutActivity : ComponentActivity() {
     private fun sendEmail() {
         val intent = Intent(Intent.ACTION_SENDTO).apply {
             data = Uri.parse("mailto:")
-            putExtra(Intent.EXTRA_EMAIL, arrayOf("weanime@support.com"))
-            putExtra(Intent.EXTRA_SUBJECT, "Información sobre la aplicación WeAnime")
-            putExtra(Intent.EXTRA_TEXT, "Hola, estoy interesad@ en obtener más información sobre la app.")
+            putExtra(
+                Intent.EXTRA_EMAIL,
+                arrayOf("weanime@support.com")
+            )
+            putExtra(
+                Intent.EXTRA_SUBJECT,
+                getString(R.string.about_email_subject)
+            )
+            putExtra(
+                Intent.EXTRA_TEXT,
+                getString(R.string.about_email_body)
+            )
         }
         startActivity(intent)
     }
@@ -53,7 +63,8 @@ class AboutActivity : ComponentActivity() {
 @Composable
 fun AboutScreen(onEmailClick: () -> Unit) {
 
-    // Animación kawaii del logo
+    /* ───────── ANIMACIÓN LOGO ───────── */
+
     val logoScale by rememberInfiniteTransition().animateFloat(
         initialValue = 1f,
         targetValue = 1.08f,
@@ -63,7 +74,8 @@ fun AboutScreen(onEmailClick: () -> Unit) {
         )
     )
 
-    // Fondo degradado kawaii
+    /* ───────── FONDO ───────── */
+
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -83,10 +95,10 @@ fun AboutScreen(onEmailClick: () -> Unit) {
             modifier = Modifier.padding(24.dp)
         ) {
 
-            // LOGO con animación
+            // LOGO
             Image(
                 painter = painterResource(id = R.drawable.logo_weanime),
-                contentDescription = "Logo WeAnime",
+                contentDescription = stringResource(R.string.about_logo_desc),
                 modifier = Modifier
                     .size(160.dp)
                     .graphicsLayer(
@@ -97,9 +109,9 @@ fun AboutScreen(onEmailClick: () -> Unit) {
 
             Spacer(modifier = Modifier.height(28.dp))
 
-            // TÍTULO rosa
+            // TÍTULO
             Text(
-                text = "WeAnime",
+                text = stringResource(R.string.app_name),
                 style = MaterialTheme.typography.headlineLarge,
                 color = MaterialTheme.colorScheme.primary
             )
@@ -108,26 +120,27 @@ fun AboutScreen(onEmailClick: () -> Unit) {
 
             // SUBTÍTULO
             Text(
-                text = "Red social para fans del anime.",
+                text = stringResource(R.string.about_subtitle),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onBackground
             )
 
             Spacer(modifier = Modifier.height(6.dp))
 
+            // VERSIÓN
             Text(
-                text = "Versión 1.3",
+                text = stringResource(R.string.about_version),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onBackground
             )
 
             Spacer(modifier = Modifier.height(40.dp))
 
-            // ICONO DE CONTACTO SIMPLE Y BONITO
+            // CONTACTO
             IconButton(onClick = onEmailClick) {
                 Icon(
                     imageVector = Icons.Filled.Email,
-                    contentDescription = "Contacto",
+                    contentDescription = stringResource(R.string.about_contact),
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(46.dp)
                 )
@@ -136,7 +149,7 @@ fun AboutScreen(onEmailClick: () -> Unit) {
             Spacer(modifier = Modifier.height(8.dp))
 
             Text(
-                text = "Contacto",
+                text = stringResource(R.string.about_contact),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onBackground
             )

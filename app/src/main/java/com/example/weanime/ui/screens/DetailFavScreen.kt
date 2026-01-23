@@ -23,7 +23,9 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.example.weanime.R
 import com.example.weanime.data.model.Comment
 import com.example.weanime.data.model.Elem
 import com.example.weanime.data.model.MockData
@@ -39,6 +41,7 @@ fun DetailFavScreen(
 
     var isWriting by remember { mutableStateOf(false) }
     var newCommentText by remember { mutableStateOf("") }
+    val defaultAuthor = stringResource(R.string.comment_author)
 
     Box(
         modifier = Modifier
@@ -81,7 +84,7 @@ fun DetailFavScreen(
             elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
             modifier = Modifier
                 .fillMaxSize()
-                .padding(bottom = 8.dp) // 🔑 evita cortes de sombra
+                .padding(bottom = 8.dp)
         ) {
 
             Column(
@@ -132,7 +135,7 @@ fun DetailFavScreen(
                 /* ───────── SECCIÓN COMENTARIOS ───────── */
 
                 Text(
-                    text = "Comentarios",
+                    text = stringResource(R.string.comments_title),
                     style = MaterialTheme.typography.titleLarge
                 )
 
@@ -182,7 +185,9 @@ fun DetailFavScreen(
                 TextField(
                     value = newCommentText,
                     onValueChange = { newCommentText = it },
-                    placeholder = { Text("Escribe un comentario…") },
+                    placeholder = {
+                        Text(stringResource(R.string.comment_placeholder))
+                    },
                     singleLine = true,
                     modifier = Modifier.weight(1f),
                     colors = TextFieldDefaults.colors(
@@ -202,7 +207,7 @@ fun DetailFavScreen(
                 if (isWriting && newCommentText.isNotBlank()) {
                     comments = comments + Comment(
                         id = comments.size + 1,
-                        author = "Usuario",
+                        author = defaultAuthor,
                         message = newCommentText
                     )
                     newCommentText = ""
@@ -235,7 +240,7 @@ private fun CommentItem(comment: Comment) {
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 4.dp) // 🔑 evita cortes laterales
+            .padding(horizontal = 4.dp)
     ) {
         Row(
             modifier = Modifier.padding(14.dp),

@@ -17,4 +17,26 @@
     <string name="remove_favorite_text">Do you want to remove "%1$s" from your favorites?</string>
     <string name="remove">Remove</string>
     <string name="cancel">Cancel</string>
+
+    <string name="profile_username">WeAnime User</string>
+    <string name="profile_handle">\@weanime_user</string>
+    <string name="profile_description">Anime fan 💗\nExploring new stories every day.</string>
+    <string name="profile_guest">Guest</string>
+    <string name="profile_login_hint">Log in to create your profile</string>
+    <string name="login">Log in</string>
+    <string name="logout">Log out</string>
+
+    <string name="about_logo_desc">WeAnime logo</string>
+    <string name="about_subtitle">Social network for anime fans.</string>
+    <string name="about_version">Version 1.3</string>
+    <string name="about_contact">Contact</string>
+
+    <string name="about_email_subject">Information about the WeAnime app</string>
+    <string name="about_email_body">Hello, I am interested in getting more information about the app.</string>
+
+    <string name="comments_title">Comments</string>
+    <string name="comment_placeholder">Write a comment…</string>
+    <string name="comment_author">User</string>
+
+
 </resources>

@@ -3,21 +3,20 @@ package com.example.weanime.ui.screens
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.dp
-import androidx.compose.foundation.background
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import com.example.weanime.R
 import com.example.weanime.ui.theme.TextSecondary
-
 
 @Composable
 fun ProfileScreen(
@@ -80,14 +79,14 @@ fun ProfileScreen(
                 if (isLoggedIn) {
 
                     Text(
-                        text = "Usuario WeAnime",
+                        text = stringResource(R.string.profile_username),
                         style = MaterialTheme.typography.titleLarge
                     )
 
                     Spacer(modifier = Modifier.height(4.dp))
 
                     Text(
-                        text = "@weanime_user",
+                        text = stringResource(R.string.profile_handle),
                         style = MaterialTheme.typography.bodyMedium,
                         color = TextSecondary
                     )
@@ -95,7 +94,7 @@ fun ProfileScreen(
                     Spacer(modifier = Modifier.height(12.dp))
 
                     Text(
-                        text = "Fan del anime 💗\nExplorando nuevas historias cada día.",
+                        text = stringResource(R.string.profile_description),
                         style = MaterialTheme.typography.bodyMedium,
                         textAlign = TextAlign.Center
                     )
@@ -103,14 +102,14 @@ fun ProfileScreen(
                 } else {
 
                     Text(
-                        text = "Invitado",
+                        text = stringResource(R.string.profile_guest),
                         style = MaterialTheme.typography.titleLarge
                     )
 
                     Spacer(modifier = Modifier.height(8.dp))
 
                     Text(
-                        text = "Inicia sesión para crear tu perfil",
+                        text = stringResource(R.string.profile_login_hint),
                         style = MaterialTheme.typography.bodyMedium,
                         color = TextSecondary
                     )
@@ -128,11 +127,15 @@ fun ProfileScreen(
                     shape = RoundedCornerShape(16.dp)
                 ) {
                     Text(
-                        text = if (isLoggedIn) "Cerrar sesión" else "Iniciar sesión"
+                        text = stringResource(
+                            if (isLoggedIn)
+                                R.string.logout
+                            else
+                                R.string.login
+                        )
                     )
                 }
             }
         }
     }
 }
-
