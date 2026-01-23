@@ -1,25 +1,23 @@
 package com.example.weanime.ui.screens
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.weanime.data.model.Elem
 import com.example.weanime.ui.components.FavoriteButton
 import com.example.weanime.ui.theme.TextSecondary
-import androidx.compose.foundation.background
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 
 @Composable
 fun DetailItemScreen(
@@ -59,7 +57,7 @@ fun DetailItemScreen(
                 // Imagen principal
                 Image(
                     painter = painterResource(id = elem.imageRes),
-                    contentDescription = elem.title,
+                    contentDescription = stringResource(elem.titleRes),
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(200.dp)
@@ -75,7 +73,7 @@ fun DetailItemScreen(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
-                        text = elem.title,
+                        text = stringResource(elem.titleRes),
                         style = MaterialTheme.typography.headlineLarge,
                         modifier = Modifier.weight(1f)
                     )
@@ -93,7 +91,7 @@ fun DetailItemScreen(
 
                 // Descripción
                 Text(
-                    text = elem.description,
+                    text = stringResource(elem.descriptionRes),
                     style = MaterialTheme.typography.bodyLarge,
                     color = TextSecondary
                 )
@@ -101,4 +99,3 @@ fun DetailItemScreen(
         }
     }
 }
-

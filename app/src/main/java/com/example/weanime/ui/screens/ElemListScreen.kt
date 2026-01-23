@@ -14,11 +14,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.weanime.data.model.Elem
 import com.example.weanime.ui.components.ElemCard
 import com.example.weanime.ui.components.WeAnimeWideHeader
 import com.example.weanime.ui.theme.TextSecondary
+import com.example.weanime.R
 
 @Composable
 fun ElemListScreen(
@@ -34,8 +36,8 @@ fun ElemListScreen(
     var searchText by remember { mutableStateOf("") }
 
     val filteredList = elemList.filter { elem ->
-        elem.title.contains(searchText, ignoreCase = true) ||
-                elem.description.contains(searchText, ignoreCase = true)
+        stringResource(elem.titleRes).contains(searchText, ignoreCase = true) ||
+                stringResource(elem.descriptionRes).contains(searchText, ignoreCase = true)
     }
 
     /* ───────── CONTENEDOR PRINCIPAL ───────── */
@@ -68,8 +70,8 @@ fun ElemListScreen(
         ) {
             items(filteredList) { elem ->
                 ElemCard(
-                    title = elem.title,
-                    description = elem.description,
+                    title = stringResource(elem.titleRes),
+                    description = stringResource(elem.descriptionRes),
                     imageRes = elem.imageRes,
                     isFavorite = elem.isFavorite,
                     onCardClick = { onElemClick(elem) },
@@ -89,9 +91,8 @@ fun ElemListScreen(
                 .padding(top = 12.dp)
         ) {
 
-            // CABECERA (igual que antes)
             WeAnimeWideHeader(
-                title = "WeAnime",
+                title = stringResource(R.string.app_name),
                 onInfoClick = {
                     context.startActivity(
                         Intent(context, AboutActivity::class.java)
@@ -101,13 +102,12 @@ fun ElemListScreen(
 
             Spacer(modifier = Modifier.height(10.dp))
 
-            // 🔍 BARRA DE BÚSQUEDA BONITA
             OutlinedTextField(
                 value = searchText,
                 onValueChange = { searchText = it },
                 placeholder = {
                     Text(
-                        text = "Buscar anime",
+                        text = stringResource(R.string.search_anime),
                         color = TextSecondary
                     )
                 },

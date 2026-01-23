@@ -7,62 +7,62 @@ object MockData {
     val elemList = listOf(
         Elem(
             id = 1,
-            title = "Naruto",
-            description = "Un joven ninja marginado que sueña con convertirse en Hokage.",
+            titleRes = R.string.naruto_title,
+            descriptionRes = R.string.naruto_desc,
             imageRes = R.drawable.naruto
         ),
         Elem(
             id = 2,
-            title = "One Piece",
-            description = "La aventura de Luffy y su tripulación en busca del One Piece.",
+            titleRes = R.string.one_piece_title,
+            descriptionRes = R.string.one_piece_desc,
             imageRes = R.drawable.onepiece
         ),
         Elem(
             id = 3,
-            title = "Attack on Titan",
-            description = "La humanidad lucha por sobrevivir tras enormes muros.",
+            titleRes = R.string.aot_title,
+            descriptionRes = R.string.aot_desc,
             imageRes = R.drawable.attackontitan
         ),
         Elem(
             id = 4,
-            title = "Demon Slayer",
-            description = "Tanjiro combate demonios para salvar a su hermana Nezuko.",
+            titleRes = R.string.demon_slayer_title,
+            descriptionRes = R.string.demon_slayer_desc,
             imageRes = R.drawable.kimetsu
         ),
         Elem(
             id = 5,
-            title = "My Hero Academia",
-            description = "En un mundo con superpoderes, Izuku sueña con ser héroe.",
+            titleRes = R.string.my_hero_title,
+            descriptionRes = R.string.my_hero_desc,
             imageRes = R.drawable.myheroacademia
         ),
         Elem(
             id = 6,
-            title = "Jujutsu Kaisen",
-            description = "Hechiceros luchan contra maldiciones nacidas del odio humano.",
+            titleRes = R.string.jujutsu_title,
+            descriptionRes = R.string.jujutsu_desc,
             imageRes = R.drawable.jujutsukaisen
         ),
         Elem(
             id = 7,
-            title = "Death Note",
-            description = "Un cuaderno mortal capaz de matar a cualquiera cuyo nombre se escriba en él.",
+            titleRes = R.string.death_note_title,
+            descriptionRes = R.string.death_note_desc,
             imageRes = R.drawable.deathnote
         ),
         Elem(
             id = 8,
-            title = "Fullmetal Alchemist",
-            description = "Dos hermanos alquimistas buscan la Piedra Filosofal.",
+            titleRes = R.string.fullmetal_title,
+            descriptionRes = R.string.fullmetal_desc,
             imageRes = R.drawable.fullmetal
         ),
         Elem(
             id = 9,
-            title = "Tokyo Ghoul",
-            description = "Un estudiante se ve atrapado entre humanos y ghouls.",
+            titleRes = R.string.tokyo_ghoul_title,
+            descriptionRes = R.string.tokyo_ghoul_desc,
             imageRes = R.drawable.tokyioghuol
         ),
         Elem(
             id = 10,
-            title = "Chainsaw Man",
-            description = "Denji lucha contra demonios usando una motosierra.",
+            titleRes = R.string.chainsaw_title,
+            descriptionRes = R.string.chainsaw_desc,
             imageRes = R.drawable.chainsaw
         )
     )

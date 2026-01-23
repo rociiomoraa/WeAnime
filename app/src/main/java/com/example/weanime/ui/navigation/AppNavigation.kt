@@ -99,7 +99,7 @@ fun AppNavigation(
                     ElemListScreen(
                         elemList = elemList,
                         onElemClick = { elem ->
-                            navController.navigate("detail_item/${elem.title}")
+                            navController.navigate(NavRoutes.detailItem(elem.id))
                         }
                         ,
                         onToggleFavorite = { elem ->
@@ -120,13 +120,13 @@ fun AppNavigation(
 
             composable(
                 route = NavRoutes.DETAIL_ITEM,
-                arguments = listOf(navArgument("name") { type = NavType.StringType })
+                arguments = listOf(navArgument("id") { type = NavType.IntType })
             ) { backStackEntry ->
 
                 val name = backStackEntry.arguments?.getString("name")
 
                 val elem = MockData.elemList.find {
-                    it.title == name
+                    it.id == id
                 }
 
                 elem?.let {
@@ -149,7 +149,7 @@ fun AppNavigation(
                 FavListScreen(
                     favoriteList = elemList.filter { it.isFavorite },
                     onElemClick = { elem ->
-                        navController.navigate("detail_fav/${elem.title}")
+                        navController.navigate(NavRoutes.detailFav(elem.id))
                     }
                     ,
                     onRemoveFavorite = { elem ->
@@ -166,13 +166,13 @@ fun AppNavigation(
 
             composable(
                 route = NavRoutes.DETAIL_FAV,
-                arguments = listOf(navArgument("name") { type = NavType.StringType })
+                arguments = listOf(navArgument("id") { type = NavType.IntType })
             ) { backStackEntry ->
 
                 val name = backStackEntry.arguments?.getString("name")
 
                 val elem = MockData.elemList.find {
-                    it.title == name
+                    it.id == id
                 }
 
                 elem?.let {

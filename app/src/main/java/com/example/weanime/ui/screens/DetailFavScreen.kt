@@ -104,7 +104,7 @@ fun DetailFavScreen(
 
                         Image(
                             painter = painterResource(id = elem.imageRes),
-                            contentDescription = elem.title,
+                            contentDescription = stringResource(elem.titleRes),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(160.dp),
@@ -115,14 +115,14 @@ fun DetailFavScreen(
                             modifier = Modifier.padding(16.dp)
                         ) {
                             Text(
-                                text = elem.title,
+                                text = stringResource(elem.titleRes),
                                 style = MaterialTheme.typography.titleLarge
                             )
 
                             Spacer(modifier = Modifier.height(6.dp))
 
                             Text(
-                                text = elem.description,
+                                text = stringResource(elem.descriptionRes),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = TextSecondary
                             )
@@ -231,7 +231,7 @@ fun DetailFavScreen(
 /* ───────── COMENTARIO ───────── */
 
 @Composable
-private fun CommentItem(comment: Comment) {
+fun CommentItem(comment: Comment) {
     Card(
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(

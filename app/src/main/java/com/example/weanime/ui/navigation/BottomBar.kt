@@ -1,23 +1,13 @@
 package com.example.weanime.ui.navigation
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
 import androidx.navigation.NavController
 import androidx.navigation.compose.currentBackStackEntryAsState
-import com.example.weanime.ui.theme.TextSecondary
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.draw.shadow
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.height
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import com.example.weanime.ui.theme.TextSecondary
 
 @Composable
 fun BottomBar(
@@ -37,6 +27,9 @@ fun BottomBar(
         val currentRoute = navBackStackEntry.value?.destination?.route
 
         items.forEach { item ->
+
+            val labelText = stringResource(id = item.labelRes)
+
             NavigationBarItem(
                 selected = currentRoute == item.route,
                 onClick = {
@@ -48,11 +41,11 @@ fun BottomBar(
                 icon = {
                     Icon(
                         imageVector = item.icon,
-                        contentDescription = item.label
+                        contentDescription = labelText
                     )
                 },
                 label = {
-                    Text(item.label)
+                    Text(labelText)
                 },
                 colors = NavigationBarItemDefaults.colors(
                     selectedIconColor = MaterialTheme.colorScheme.primary,
@@ -65,5 +58,3 @@ fun BottomBar(
         }
     }
 }
-
-

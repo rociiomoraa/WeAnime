@@ -38,5 +38,39 @@
     <string name="comment_placeholder">Write a comment…</string>
     <string name="comment_author">User</string>
 
+    <string name="nav_home">Home</string>
+    <string name="nav_favorites">Favorites</string>
+    <string name="nav_profile">Profile</string>
+
+    <!-- Anime titles & descriptions -->
+    <string name="naruto_title">Naruto</string>
+    <string name="naruto_desc">A young outcast ninja who dreams of becoming Hokage.</string>
+
+    <string name="one_piece_title">One Piece</string>
+    <string name="one_piece_desc">Luffy and his crew’s adventure in search of the One Piece.</string>
+
+    <string name="aot_title">Attack on Titan</string>
+    <string name="aot_desc">Humanity fights to survive behind enormous walls.</string>
+
+    <string name="demon_slayer_title">Demon Slayer</string>
+    <string name="demon_slayer_desc">Tanjiro fights demons to save his sister Nezuko.</string>
+
+    <string name="my_hero_title">My Hero Academia</string>
+    <string name="my_hero_desc">In a world of superpowers, Izuku dreams of becoming a hero.</string>
+
+    <string name="jujutsu_title">Jujutsu Kaisen</string>
+    <string name="jujutsu_desc">Sorcerers fight curses born from human hatred.</string>
+
+    <string name="death_note_title">Death Note</string>
+    <string name="death_note_desc">A deadly notebook that can kill anyone whose name is written in it.</string>
+
+    <string name="fullmetal_title">Fullmetal Alchemist</string>
+    <string name="fullmetal_desc">Two alchemist brothers search for the Philosopher’s Stone.</string>
+
+    <string name="tokyo_ghoul_title">Tokyo Ghoul</string>
+    <string name="tokyo_ghoul_desc">A student is caught between humans and ghouls.</string>
+
+    <string name="chainsaw_title">Chainsaw Man</string>
+    <string name="chainsaw_desc">Denji fights demons using a chainsaw.</string>
 
 </resources>

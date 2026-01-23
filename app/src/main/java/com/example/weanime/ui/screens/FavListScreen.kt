@@ -88,8 +88,8 @@ fun FavListScreen(
             ) {
                 items(favoriteList) { elem ->
                     ElemCard(
-                        title = elem.title,
-                        description = elem.description,
+                        title = stringResource(elem.titleRes),
+                        description = stringResource(elem.descriptionRes),
                         imageRes = elem.imageRes,
                         isFavorite = true,
                         onCardClick = { onElemClick(elem) },
@@ -98,6 +98,7 @@ fun FavListScreen(
                             showRemoveDialog = true
                         }
                     )
+
                 }
             }
         }
@@ -138,8 +139,9 @@ fun FavListScreen(
                     Text(
                         text = stringResource(
                             R.string.remove_favorite_text,
-                            elemToRemove!!.title
-                        ),
+                            stringResource(elemToRemove!!.titleRes)
+                        )
+                        ,
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurface
                     )
