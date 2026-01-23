@@ -123,11 +123,9 @@ fun AppNavigation(
                 arguments = listOf(navArgument("id") { type = NavType.IntType })
             ) { backStackEntry ->
 
-                val name = backStackEntry.arguments?.getString("name")
+                val id = backStackEntry.arguments?.getInt("id")
 
-                val elem = MockData.elemList.find {
-                    it.id == id
-                }
+                val elem = elemList.find { it.id == id }
 
                 elem?.let {
                     DetailItemScreen(
@@ -164,16 +162,16 @@ fun AppNavigation(
 
             /* ───────────────────── DETALLE FAVORITO ───────────────────── */
 
+            /* ───────────────────── DETALLE FAVORITO ───────────────────── */
+
             composable(
                 route = NavRoutes.DETAIL_FAV,
                 arguments = listOf(navArgument("id") { type = NavType.IntType })
             ) { backStackEntry ->
 
-                val name = backStackEntry.arguments?.getString("name")
+                val id = backStackEntry.arguments?.getInt("id")
 
-                val elem = MockData.elemList.find {
-                    it.id == id
-                }
+                val elem = elemList.find { it.id == id }
 
                 elem?.let {
                     DetailFavScreen(elem = it)
