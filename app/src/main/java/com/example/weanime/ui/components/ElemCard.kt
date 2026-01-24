@@ -51,7 +51,7 @@ fun ElemCard(
             verticalAlignment = Alignment.CenterVertically
         ) {
 
-            // Imagen pequeña y redondeada (como en la referencia)
+            // Imagen pequeña y redondeada
             Image(
                 painter = painterResource(id = imageRes),
                 contentDescription = title,
