@@ -4,33 +4,30 @@ import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.material3.windowsizeclass.WindowSizeClass
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.*
-import com.example.weanime.data.model.Elem
-import com.example.weanime.data.model.MockData
-import com.example.weanime.ui.screens.*
 import androidx.navigation.NavType
 import androidx.navigation.navArgument
-
+import com.example.weanime.ui.screens.*
+import com.example.weanime.ui.viewmodel.AnimeViewModel
+import com.example.weanime.ui.viewmodel.FavoriteViewModel
+import com.example.weanime.ui.viewmodel.UserViewModel
+import com.example.weanime.ui.viewmodel.ViewModelFactory
 
 @Composable
 fun AppNavigation(
-    windowSizeClass: WindowSizeClass
+    windowSizeClass: WindowSizeClass,
+    factory: ViewModelFactory
 ) {
-
     val navController = rememberNavController()
 
-    val isExpanded =
-        windowSizeClass.widthSizeClass != WindowWidthSizeClass.Compact
-
-    var elemList by remember { mutableStateOf(MockData.elemList) }
-    var selectedElem by remember { mutableStateOf<Elem?>(null) }
-    var isLoggedIn by remember { mutableStateOf(false) }
+    val animeViewModel: AnimeViewModel = viewModel(factory = factory)
+    val favoriteViewModel: FavoriteViewModel = viewModel(factory = factory)
+    val userViewModel: UserViewModel = viewModel(factory = factory)
 
     Scaffold(
         bottomBar = {
@@ -44,151 +41,55 @@ fun AppNavigation(
             modifier = Modifier.padding(paddingValues)
         ) {
 
-            /* ───────────────────── LISTA DE ELEMENTOS ───────────────────── */
-
             composable(NavRoutes.ELEM_LIST) {
-
-                if (isExpanded) {
-                    // TABLET / EXPANDED
-                    Row(modifier = Modifier.fillMaxSize()) {
-
-                        ElemListScreen(
-                            elemList = elemList,
-                            onElemClick = { elem ->
-                                selectedElem = elem
-                            },
-                            onToggleFavorite = { elem ->
-                                elemList = elemList.map {
-                                    if (it.id == elem.id)
-                                        it.copy(isFavorite = !it.isFavorite)
-                                    else it
-                                }
-                            },
-                            onInfoClick = {
-                                navController.navigate(NavRoutes.ABOUT)
-                            },
-                            modifier = Modifier.weight(1f)
-                        )
-
-                        if (selectedElem != null) {
-                            DetailItemScreen(
-                                elem = selectedElem!!,
-                                onFavoriteChange = { isFav ->
-                                    elemList = elemList.map {
-                                        if (it.id == selectedElem!!.id)
-                                            it.copy(isFavorite = isFav)
-                                        else it
-                                    }
-                                },
-                                modifier = Modifier.weight(1f)
-                            )
-                        } else {
-                            Box(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .fillMaxSize(),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text("Selecciona un anime")
-                            }
-                        }
+                ElemListScreen(
+                    animeViewModel = animeViewModel,
+                    onElemClick = { id ->
+                        navController.navigate(NavRoutes.detailItem(id))
+                    },
+                    onInfoClick = {
+                        navController.navigate(NavRoutes.ABOUT)
                     }
-
-                } else {
-                    // MÓVIL / COMPACT
-                    ElemListScreen(
-                        elemList = elemList,
-                        onElemClick = { elem ->
-                            navController.navigate(NavRoutes.detailItem(elem.id))
-                        }
-                        ,
-                        onToggleFavorite = { elem ->
-                            elemList = elemList.map {
-                                if (it.id == elem.id)
-                                    it.copy(isFavorite = !it.isFavorite)
-                                else it
-                            }
-                        },
-                        onInfoClick = {
-                            navController.navigate(NavRoutes.ABOUT)
-                        }
-                    )
-                }
+                )
             }
-
-            /* ───────────────────── DETALLE ITEM ───────────────────── */
 
             composable(
                 route = NavRoutes.DETAIL_ITEM,
                 arguments = listOf(navArgument("id") { type = NavType.IntType })
             ) { backStackEntry ->
-
-                val id = backStackEntry.arguments?.getInt("id")
-
-                val elem = elemList.find { it.id == id }
-
-                elem?.let {
-                    DetailItemScreen(
-                        elem = it,
-                        onFavoriteChange = { isFav ->
-                            elemList = elemList.map { e ->
-                                if (e.id == it.id)
-                                    e.copy(isFavorite = isFav)
-                                else e
-                            }
-                        }
-                    )
-                }
-            }
-
-            /* ───────────────────── FAVORITOS ───────────────────── */
-
-            composable(NavRoutes.FAVORITES) {
-                FavListScreen(
-                    favoriteList = elemList.filter { it.isFavorite },
-                    onElemClick = { elem ->
-                        navController.navigate(NavRoutes.detailFav(elem.id))
-                    }
-                    ,
-                    onRemoveFavorite = { elem ->
-                        elemList = elemList.map {
-                            if (it.id == elem.id)
-                                it.copy(isFavorite = false)
-                            else it
-                        }
-                    }
+                val id = backStackEntry.arguments?.getInt("id") ?: return@composable
+                DetailItemScreen(
+                    animeId = id,
+                    animeViewModel = animeViewModel
                 )
             }
 
-
-            /* ───────────────────── DETALLE FAVORITO ───────────────────── */
+            composable(NavRoutes.FAVORITES) {
+                FavListScreen(
+                    favoriteViewModel = favoriteViewModel,
+                    onElemClick = { id ->
+                        navController.navigate(NavRoutes.detailFav(id))
+                    }
+                )
+            }
 
             composable(
                 route = NavRoutes.DETAIL_FAV,
                 arguments = listOf(navArgument("id") { type = NavType.IntType })
             ) { backStackEntry ->
-
-                val id = backStackEntry.arguments?.getInt("id")
-
-                val elem = elemList.find { it.id == id }
-
-                elem?.let {
-                    DetailFavScreen(elem = it)
-                }
-            }
-
-            /* ───────────────────── PERFIL ───────────────────── */
-
-            composable(NavRoutes.PROFILE) {
-                ProfileScreen(
-                    isLoggedIn = isLoggedIn,
-                    onLoginToggle = {
-                        isLoggedIn = !isLoggedIn
-                    }
+                val id = backStackEntry.arguments?.getInt("id") ?: return@composable
+                DetailFavScreen(
+                    animeId = id,
+                    favoriteViewModel = favoriteViewModel,
+                    userViewModel = userViewModel
                 )
             }
 
-            /* ───────────────────── ABOUT ───────────────────── */
+            composable(NavRoutes.PROFILE) {
+                ProfileScreen(
+                    userViewModel = userViewModel
+                )
+            }
 
             composable(NavRoutes.ABOUT) {
                 AboutScreen(
@@ -197,15 +98,10 @@ fun AppNavigation(
                             Intent.ACTION_SENDTO,
                             Uri.parse("mailto:weanime@support.com")
                         )
-                        intent.putExtra(
-                            Intent.EXTRA_SUBJECT,
-                            "Información sobre la aplicación WeAnime"
-                        )
                         navController.context.startActivity(intent)
                     }
                 )
             }
-
         }
     }
 }

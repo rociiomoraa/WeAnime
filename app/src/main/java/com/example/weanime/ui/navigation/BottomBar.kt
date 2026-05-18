@@ -5,7 +5,6 @@ import androidx.compose.runtime.Composable
 import androidx.navigation.NavController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import com.example.weanime.ui.theme.TextSecondary
 
@@ -27,7 +26,6 @@ fun BottomBar(
         val currentRoute = navBackStackEntry.value?.destination?.route
 
         items.forEach { item ->
-
             val labelText = stringResource(id = item.labelRes)
 
             NavigationBarItem(
@@ -52,7 +50,7 @@ fun BottomBar(
                     selectedTextColor = MaterialTheme.colorScheme.primary,
                     unselectedIconColor = TextSecondary,
                     unselectedTextColor = TextSecondary,
-                    indicatorColor = Color.Transparent
+                    indicatorColor = MaterialTheme.colorScheme.primaryContainer
                 )
             )
         }

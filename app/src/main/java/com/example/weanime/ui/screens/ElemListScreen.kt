@@ -1,135 +1,237 @@
 package com.example.weanime.ui.screens
 
-import android.content.Intent
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.example.weanime.data.model.Elem
-import com.example.weanime.ui.components.ElemCard
-import com.example.weanime.ui.components.WeAnimeWideHeader
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.weanime.ui.components.AnimeCard
+import com.example.weanime.ui.viewmodel.AnimeViewModel
 import com.example.weanime.ui.theme.TextSecondary
-import com.example.weanime.R
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ElemListScreen(
-    elemList: List<Elem>,
-    onElemClick: (Elem) -> Unit,
-    onToggleFavorite: (Elem) -> Unit,
+    animeViewModel: AnimeViewModel,
+    onElemClick: (Int) -> Unit,
     onInfoClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val animeList by animeViewModel.animeList.collectAsStateWithLifecycle()
+    val isLoading by animeViewModel.isLoading.collectAsStateWithLifecycle()
+    val isLoadingMore by animeViewModel.isLoadingMore.collectAsStateWithLifecycle()
+    val errorMessage by animeViewModel.errorMessage.collectAsStateWithLifecycle()
+    val favoriteIds by animeViewModel.favoriteIds.collectAsStateWithLifecycle()
+    val searchQuery by animeViewModel.searchQuery.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val listState = rememberLazyListState()
 
-    /* ───────── ESTADO BÚSQUEDA ───────── */
-
-    var searchText by remember { mutableStateOf("") }
-
-    val filteredList = elemList.filter { elem ->
-        stringResource(elem.titleRes).contains(searchText, ignoreCase = true) ||
-                stringResource(elem.descriptionRes).contains(searchText, ignoreCase = true)
+    // Detectar cuando el usuario llega al final
+    val shouldLoadMore by remember {
+        derivedStateOf {
+            val lastVisible = listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0
+            val total = listState.layoutInfo.totalItemsCount
+            lastVisible >= total - 3 && total > 0
+        }
     }
 
-    /* ───────── CONTENEDOR PRINCIPAL ───────── */
-
-    Box(
-        modifier = modifier
-            .fillMaxSize()
-            .background(
-                Brush.verticalGradient(
-                    colors = listOf(
-                        Color(0xFFFFF1F5),
-                        Color.White
-                    )
-                )
-            )
-            .systemBarsPadding()
-    ) {
-
-        /* ───────── LISTA ───────── */
-
-        LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(
-                top = 140.dp,
-                start = 20.dp,
-                end = 20.dp,
-                bottom = 96.dp
-            ),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            items(filteredList) { elem ->
-                ElemCard(
-                    title = stringResource(elem.titleRes),
-                    description = stringResource(elem.descriptionRes),
-                    imageRes = elem.imageRes,
-                    isFavorite = elem.isFavorite,
-                    onCardClick = { onElemClick(elem) },
-                    onFavoriteClick = { onToggleFavorite(elem) }
-                )
-            }
+    LaunchedEffect(shouldLoadMore) {
+        if (shouldLoadMore) {
+            animeViewModel.loadMoreAnime()
         }
+    }
 
-        /* ───────── HEADER + SEARCH ───────── */
-
-        val context = LocalContext.current
-
-        Column(
-            modifier = Modifier
-                .align(Alignment.TopCenter)
-                .padding(horizontal = 20.dp)
-                .padding(top = 12.dp)
-        ) {
-
-            WeAnimeWideHeader(
-                title = stringResource(R.string.app_name),
-                onInfoClick = {
-                    context.startActivity(
-                        Intent(context, AboutActivity::class.java)
-                    )
-                }
-            )
-
-            Spacer(modifier = Modifier.height(10.dp))
-
-            OutlinedTextField(
-                value = searchText,
-                onValueChange = { searchText = it },
-                placeholder = {
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = {
                     Text(
-                        text = stringResource(R.string.search_anime),
-                        color = TextSecondary
+                        text = "WeAnime",
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = MaterialTheme.colorScheme.primary
                     )
                 },
-                leadingIcon = {
+                actions = {
+                    IconButton(onClick = onInfoClick) {
+                        Icon(
+                            imageVector = Icons.Default.Info,
+                            contentDescription = "Informacion",
+                            tint = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.surface
+                )
+            )
+        },
+        containerColor = MaterialTheme.colorScheme.background
+    ) { paddingValues ->
+
+        Column(
+            modifier = modifier
+                .fillMaxSize()
+                .padding(paddingValues)
+        ) {
+            // Barra de búsqueda
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                shape = RoundedCornerShape(16.dp),
+                color = MaterialTheme.colorScheme.surface,
+                tonalElevation = 2.dp
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
                     Icon(
                         imageVector = Icons.Default.Search,
                         contentDescription = null,
                         tint = TextSecondary
                     )
-                },
-                singleLine = true,
-                shape = MaterialTheme.shapes.large,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(52.dp),
-                colors = TextFieldDefaults.colors(
-                    focusedContainerColor = MaterialTheme.colorScheme.surface,
-                    unfocusedContainerColor = MaterialTheme.colorScheme.surface,
-                    focusedIndicatorColor = MaterialTheme.colorScheme.primary,
-                    unfocusedIndicatorColor = MaterialTheme.colorScheme.surfaceVariant
-                )
-            )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    TextField(
+                        value = searchQuery,
+                        onValueChange = { animeViewModel.onSearchQueryChange(it) },
+                        placeholder = {
+                            Text(
+                                text = "Buscar anime...",
+                                color = TextSecondary
+                            )
+                        },
+                        singleLine = true,
+                        colors = TextFieldDefaults.colors(
+                            focusedContainerColor = Color.Transparent,
+                            unfocusedContainerColor = Color.Transparent,
+                            focusedIndicatorColor = Color.Transparent,
+                            unfocusedIndicatorColor = Color.Transparent
+                        ),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            }
+
+            when {
+                isLoading -> {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            CircularProgressIndicator(
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                            Spacer(modifier = Modifier.height(12.dp))
+                            Text(
+                                text = if (searchQuery.isBlank())
+                                    "Cargando animes..."
+                                else
+                                    "Buscando \"$searchQuery\"...",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = TextSecondary
+                            )
+                        }
+                    }
+                }
+                errorMessage != null -> {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Icon(
+                                imageVector = Icons.Default.Warning,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(64.dp)
+                            )
+                            Spacer(modifier = Modifier.height(12.dp))
+                            Text(
+                                text = errorMessage ?: "",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = TextSecondary
+                            )
+                            Spacer(modifier = Modifier.height(16.dp))
+                            Button(
+                                onClick = { animeViewModel.loadTopAnime() },
+                                shape = RoundedCornerShape(12.dp)
+                            ) {
+                                Text("Reintentar")
+                            }
+                        }
+                    }
+                }
+                animeList.isEmpty() && searchQuery.isNotBlank() -> {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = "No se encontraron resultados para \"$searchQuery\"",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = TextSecondary
+                        )
+                    }
+                }
+                else -> {
+                    LazyColumn(
+                        state = listState,
+                        contentPadding = PaddingValues(
+                            horizontal = 16.dp,
+                            vertical = 8.dp
+                        ),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        items(animeList) { anime ->
+                            AnimeCard(
+                                anime = anime,
+                                isFavorite = anime.id in favoriteIds,
+                                onCardClick = { onElemClick(anime.id) },
+                                onFavoriteClick = {
+                                    animeViewModel.saveFavorite(anime) {
+                                        android.widget.Toast.makeText(
+                                            context,
+                                            "${anime.title} ya esta en favoritos",
+                                            android.widget.Toast.LENGTH_SHORT
+                                        ).show()
+                                    }
+                                }
+                            )
+                        }
+
+                        if (isLoadingMore) {
+                            item {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(16.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    CircularProgressIndicator(
+                                        color = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.size(32.dp),
+                                        strokeWidth = 2.dp
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 }

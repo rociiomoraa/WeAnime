@@ -2,53 +2,54 @@ package com.example.weanime.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
-/**
- * Esquema de colores claro personalizado para WeAnime.
- * Basado en los colores del logo y adaptado a Material 3.
- */
 private val LightColorScheme = lightColorScheme(
-
-    // Colores principales
     primary = WeAnimePink,
     onPrimary = Color.White,
     primaryContainer = SoftPink,
     onPrimaryContainer = TextPrimary,
-
-    // Colores secundarios
     secondary = WeAnimePinkLight,
     onSecondary = TextPrimary,
     secondaryContainer = SoftPink,
     onSecondaryContainer = TextPrimary,
-
-    // Colores terciarios (acentos)
     tertiary = FavoritePink,
     onTertiary = Color.White,
-
-    // Fondo y superficies
     background = WhiteBackground,
     onBackground = TextPrimary,
     surface = SurfaceWhite,
     onSurface = TextPrimary,
-
-    // Estados de error
     error = Color(0xFFBA1A1A),
     onError = Color.White
 )
 
-/**
- * Tema principal de la aplicación WeAnime.
- */
+private val DarkColorScheme = darkColorScheme(
+    primary = WeAnimePinkLight,
+    onPrimary = Color.Black,
+    primaryContainer = Color(0xFF5C1A2A),
+    onPrimaryContainer = Color.White,
+    secondary = WeAnimePink,
+    onSecondary = Color.Black,
+    background = Color(0xFF1C1C1C),
+    onBackground = Color.White,
+    surface = Color(0xFF2C2C2C),
+    onSurface = Color.White,
+    error = Color(0xFFCF6679),
+    onError = Color.Black
+)
+
 @Composable
 fun WeAnimeTheme(
     useDarkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit
 ) {
+    val colorScheme = if (useDarkTheme) DarkColorScheme else LightColorScheme
+
     MaterialTheme(
-        colorScheme = LightColorScheme,
+        colorScheme = colorScheme,
         typography = WeAnimeTypography,
         content = content
     )

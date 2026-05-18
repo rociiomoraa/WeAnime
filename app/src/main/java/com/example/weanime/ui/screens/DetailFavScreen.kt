@@ -2,8 +2,6 @@ package com.example.weanime.ui.screens
 
 import androidx.compose.animation.*
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
@@ -12,256 +10,296 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Send
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.example.weanime.R
-import com.example.weanime.data.model.Comment
-import com.example.weanime.data.model.Elem
-import com.example.weanime.data.model.MockData
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import coil.compose.AsyncImage
+import com.example.weanime.data.local.entity.Comment
+import com.example.weanime.ui.viewmodel.FavoriteViewModel
+import com.example.weanime.ui.viewmodel.UserViewModel
 import com.example.weanime.ui.theme.TextSecondary
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DetailFavScreen(
-    elem: Elem
+    animeId: Int,
+    favoriteViewModel: FavoriteViewModel,
+    userViewModel: UserViewModel
 ) {
-    var comments by remember {
-        mutableStateOf(MockData.commentsByElem[elem.id] ?: emptyList())
-    }
+    val username by userViewModel.username.collectAsStateWithLifecycle()
+    val comments by favoriteViewModel.getCommentsByAnime(animeId).collectAsStateWithLifecycle()
+    val selectedFavorite by favoriteViewModel.selectedFavorite.collectAsStateWithLifecycle()
 
     var isWriting by remember { mutableStateOf(false) }
     var newCommentText by remember { mutableStateOf("") }
-    val defaultAuthor = stringResource(R.string.comment_author)
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(
-                Brush.verticalGradient(
-                    listOf(
-                        Color(0xFFFFF1F5),
-                        Color.White
+    LaunchedEffect(animeId) {
+        favoriteViewModel.loadFavoriteById(animeId)
+    }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = {
+                    Text(
+                        text = selectedFavorite?.title ?: "Detalle",
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary,
+                        maxLines = 1
                     )
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.surface
                 )
             )
-            .padding(16.dp)
-    ) {
-
-        /* ───────── CAPA PARA CERRAR INPUT ───────── */
-
-        if (isWriting) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .clickable(
-                        indication = null,
-                        interactionSource = remember { MutableInteractionSource() }
-                    ) {
-                        if (newCommentText.isBlank()) {
-                            isWriting = false
-                        }
+        },
+        containerColor = MaterialTheme.colorScheme.background,
+        floatingActionButton = {
+            FloatingActionButton(
+                onClick = {
+                    if (isWriting && newCommentText.isNotBlank()) {
+                        val author = username.ifBlank { "Anonimo" }
+                        favoriteViewModel.addComment(animeId, author, newCommentText)
+                        newCommentText = ""
+                        isWriting = false
+                    } else {
+                        isWriting = true
                     }
-            )
+                },
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary
+            ) {
+                Icon(
+                    imageVector = if (isWriting)
+                        Icons.AutoMirrored.Filled.Send
+                    else
+                        Icons.Default.Add,
+                    contentDescription = null
+                )
+            }
         }
+    ) { paddingValues ->
 
-        /* ───────── CONTENEDOR PRINCIPAL ───────── */
-
-        Card(
-            shape = RoundedCornerShape(24.dp),
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surface
-            ),
-            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+        Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(bottom = 8.dp)
+                .padding(paddingValues)
         ) {
+            if (isWriting) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .clickable(
+                            indication = null,
+                            interactionSource = remember { MutableInteractionSource() }
+                        ) {
+                            if (newCommentText.isBlank()) isWriting = false
+                        }
+                )
+            }
 
-            Column(
-                modifier = Modifier.padding(16.dp)
+            LazyColumn(
+                contentPadding = PaddingValues(
+                    start = 16.dp,
+                    end = 16.dp,
+                    top = 8.dp,
+                    bottom = 100.dp
+                ),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
+                item {
+                    selectedFavorite?.let { anime ->
+                        Card(
+                            shape = RoundedCornerShape(20.dp),
+                            colors = CardDefaults.cardColors(
+                                containerColor = MaterialTheme.colorScheme.surface
+                            ),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                        ) {
+                            Column {
+                                AsyncImage(
+                                    model = anime.imageUrl,
+                                    contentDescription = anime.title,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(200.dp),
+                                    contentScale = ContentScale.Crop
+                                )
+                                Column(modifier = Modifier.padding(16.dp)) {
+                                    Text(
+                                        text = anime.title,
+                                        style = MaterialTheme.typography.titleLarge,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                    Spacer(modifier = Modifier.height(8.dp))
+                                    Row(
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        Surface(
+                                            shape = RoundedCornerShape(8.dp),
+                                            color = MaterialTheme.colorScheme.primaryContainer
+                                        ) {
+                                            Row(
+                                                modifier = Modifier.padding(
+                                                    horizontal = 8.dp,
+                                                    vertical = 4.dp
+                                                ),
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                            ) {
+                                                Icon(
+                                                    imageVector = Icons.Default.Star,
+                                                    contentDescription = null,
+                                                    tint = MaterialTheme.colorScheme.primary,
+                                                    modifier = Modifier.size(14.dp)
+                                                )
+                                                Text(
+                                                    text = "${anime.score ?: "N/A"}",
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                                                )
+                                            }
+                                        }
 
-                /* ───────── CARD ANIME ───────── */
+                                        Surface(
+                                            shape = RoundedCornerShape(8.dp),
+                                            color = MaterialTheme.colorScheme.secondaryContainer
+                                        ) {
+                                            Row(
+                                                modifier = Modifier.padding(
+                                                    horizontal = 8.dp,
+                                                    vertical = 4.dp
+                                                ),
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                            ) {
+                                                Icon(
+                                                    imageVector = Icons.Default.PlayArrow,
+                                                    contentDescription = null,
+                                                    tint = MaterialTheme.colorScheme.secondary,
+                                                    modifier = Modifier.size(14.dp)
+                                                )
+                                                Text(
+                                                    text = "${anime.episodes ?: "?"} ep",
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    color = MaterialTheme.colorScheme.onSecondaryContainer
+                                                )
+                                            }
+                                        }
+                                    }
 
+                                    Spacer(modifier = Modifier.height(8.dp))
+
+                                    Text(
+                                        text = anime.synopsis ?: "Sin sinopsis",
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = TextSecondary,
+                                        maxLines = 3
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
+                item {
+                    Text(
+                        text = "Comentarios (${comments.size})",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onBackground
+                    )
+                }
+
+                items(comments) { comment ->
+                    CommentItem(comment)
+                }
+            }
+
+            AnimatedVisibility(
+                visible = isWriting,
+                enter = slideInVertically(
+                    initialOffsetY = { it },
+                    animationSpec = tween(250)
+                ) + fadeIn(),
+                exit = slideOutVertically(
+                    targetOffsetY = { it },
+                    animationSpec = tween(200)
+                ) + fadeOut(),
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(start = 16.dp, end = 80.dp, bottom = 16.dp)
+            ) {
                 Card(
                     shape = RoundedCornerShape(20.dp),
                     colors = CardDefaults.cardColors(
-                        containerColor = Color.White
+                        containerColor = MaterialTheme.colorScheme.surface
                     ),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                    elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
                 ) {
-                    Column {
-
-                        Image(
-                            painter = painterResource(id = elem.imageRes),
-                            contentDescription = stringResource(elem.titleRes),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(160.dp),
-                            contentScale = ContentScale.Crop
-                        )
-
-                        Column(
-                            modifier = Modifier.padding(16.dp)
-                        ) {
+                    TextField(
+                        value = newCommentText,
+                        onValueChange = { newCommentText = it },
+                        placeholder = {
                             Text(
-                                text = stringResource(elem.titleRes),
-                                style = MaterialTheme.typography.titleLarge
-                            )
-
-                            Spacer(modifier = Modifier.height(6.dp))
-
-                            Text(
-                                text = stringResource(elem.descriptionRes),
-                                style = MaterialTheme.typography.bodyMedium,
+                                "Escribe un comentario...",
                                 color = TextSecondary
                             )
-                        }
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(24.dp))
-
-                /* ───────── SECCIÓN COMENTARIOS ───────── */
-
-                Text(
-                    text = stringResource(R.string.comments_title),
-                    style = MaterialTheme.typography.titleLarge
-                )
-
-                Spacer(modifier = Modifier.height(12.dp))
-
-                LazyColumn(
-                    contentPadding = PaddingValues(
-                        top = 4.dp,
-                        bottom = 16.dp
-                    ),
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
-                ) {
-                    items(comments) { comment ->
-                        CommentItem(comment)
-                    }
+                        },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = TextFieldDefaults.colors(
+                            focusedContainerColor = Color.Transparent,
+                            unfocusedContainerColor = Color.Transparent,
+                            focusedIndicatorColor = Color.Transparent,
+                            unfocusedIndicatorColor = Color.Transparent
+                        )
+                    )
                 }
             }
-        }
-
-        /* ───────── INPUT ANIMADO ───────── */
-
-        AnimatedVisibility(
-            visible = isWriting,
-            enter = slideInHorizontally(
-                initialOffsetX = { it / 2 },
-                animationSpec = tween(250)
-            ) + fadeIn(),
-            exit = slideOutHorizontally(
-                targetOffsetX = { it / 2 },
-                animationSpec = tween(200)
-            ) + fadeOut(),
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .padding(end = 88.dp, bottom = 24.dp)
-        ) {
-            Row(
-                modifier = Modifier
-                    .height(52.dp)
-                    .fillMaxWidth(0.95f)
-                    .background(
-                        color = MaterialTheme.colorScheme.surface,
-                        shape = RoundedCornerShape(26.dp)
-                    )
-                    .padding(horizontal = 16.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                TextField(
-                    value = newCommentText,
-                    onValueChange = { newCommentText = it },
-                    placeholder = {
-                        Text(stringResource(R.string.comment_placeholder))
-                    },
-                    singleLine = true,
-                    modifier = Modifier.weight(1f),
-                    colors = TextFieldDefaults.colors(
-                        focusedContainerColor = Color.Transparent,
-                        unfocusedContainerColor = Color.Transparent,
-                        focusedIndicatorColor = Color.Transparent,
-                        unfocusedIndicatorColor = Color.Transparent
-                    )
-                )
-            }
-        }
-
-        /* ───────── FAB ───────── */
-
-        FloatingActionButton(
-            onClick = {
-                if (isWriting && newCommentText.isNotBlank()) {
-                    comments = comments + Comment(
-                        id = comments.size + 1,
-                        author = defaultAuthor,
-                        message = newCommentText
-                    )
-                    newCommentText = ""
-                    isWriting = false
-                } else {
-                    isWriting = true
-                }
-            },
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .padding(24.dp)
-        ) {
-            Icon(
-                imageVector = if (isWriting) Icons.Default.Send else Icons.Default.Add,
-                contentDescription = null
-            )
         }
     }
 }
 
-/* ───────── COMENTARIO ───────── */
-
 @Composable
 fun CommentItem(comment: Comment) {
     Card(
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(
-            containerColor = Color(0xFFFFFAFC)
+            containerColor = MaterialTheme.colorScheme.surface
         ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 4.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+        modifier = Modifier.fillMaxWidth()
     ) {
         Row(
-            modifier = Modifier.padding(14.dp),
+            modifier = Modifier.padding(12.dp),
             verticalAlignment = Alignment.Top
         ) {
-
-            Box(
-                modifier = Modifier
-                    .size(42.dp)
-                    .background(
-                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.18f),
-                        shape = CircleShape
-                    ),
-                contentAlignment = Alignment.Center
+            Surface(
+                shape = CircleShape,
+                color = MaterialTheme.colorScheme.primaryContainer,
+                modifier = Modifier.size(40.dp)
             ) {
-                Icon(
-                    imageVector = Icons.Default.Person,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(20.dp)
-                )
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        imageVector = Icons.Default.Person,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
             }
 
             Spacer(modifier = Modifier.width(12.dp))
@@ -269,15 +307,15 @@ fun CommentItem(comment: Comment) {
             Column {
                 Text(
                     text = comment.author,
-                    style = MaterialTheme.typography.labelLarge
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary
                 )
-
-                Spacer(modifier = Modifier.height(6.dp))
-
+                Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = comment.message,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = TextSecondary
+                    color = MaterialTheme.colorScheme.onSurface
                 )
             }
         }
